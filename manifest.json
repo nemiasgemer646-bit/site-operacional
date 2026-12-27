@@ -1,0 +1,18 @@
+{
+  "name": "MX darck | Painel de gestão",
+  "short_name": "MX darck",
+  "description": "Painel de gestão operacional",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#0a1118",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
