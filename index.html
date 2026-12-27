@@ -413,9 +413,48 @@
       .globe-sun-halo { animation: none; }
       .sales-notification, .sales-notification.is-leaving { animation: none; }
     }
+    .install-app {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 16px;
+      background: #f20d2f;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(242, 13, 47, .28);
+      font: 700 14px Inter, system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .install-app.is-visible { display: inline-flex; }
+    .install-tip {
+      position: fixed;
+      right: 18px;
+      bottom: 78px;
+      z-index: 1000;
+      max-width: min(330px, calc(100vw - 36px));
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      line-height: 1.45;
+      backdrop-filter: blur(18px);
+    }
+    .install-tip.is-visible { display: block; }
   </style>
 </head>
 <body data-theme="dark">
+  <button class="install-app" id="install-app" type="button" aria-label="Instalar aplicativo">Instalar aplicativo</button>
+  <div class="install-tip" id="install-tip" role="status"></div>
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
@@ -1265,6 +1304,47 @@
       });
       render();
       renderPage();
+    })();
+  </script>
+  <script>
+    (() => {
+      const installButton = document.getElementById("install-app");
+      const installTip = document.getElementById("install-tip");
+      let installPrompt = null;
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+
+      if (isStandalone) return;
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.classList.add("is-visible");
+      });
+
+      installButton.addEventListener("click", async () => {
+        if (installPrompt) {
+          installPrompt.prompt();
+          await installPrompt.userChoice;
+          installPrompt = null;
+          installButton.classList.remove("is-visible");
+          return;
+        }
+
+        if (isIos) {
+          installTip.innerHTML = "No iPhone/iPad: toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela Inicial</strong>.";
+        } else {
+          installTip.innerHTML = "No Chrome: toque no menu ⋮ e escolha <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.";
+        }
+        installTip.classList.add("is-visible");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installButton.classList.remove("is-visible");
+        installTip.classList.remove("is-visible");
+      });
+
+      if (isIos) installButton.classList.add("is-visible");
     })();
   </script>
   <script>
